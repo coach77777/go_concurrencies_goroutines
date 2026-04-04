@@ -5,18 +5,19 @@ import (
 	"time"
 )
 
-func greet(phrase string) {
+func greet(phrase string, doneChan chan bool) {
 	fmt.Println("Hello!", phrase)
+	doneChan <- true
 }
 
 func slowGreet(phrase string, doneChan chan bool) {
 	time.Sleep(3 * time.Second) // simulate a slow, long-taking task
 	fmt.Println("Hello!", phrase)
 	doneChan <- true
+	close(doneChan)
 }
 
-
-//run in parallel
+// run in parallel
 func main() {
 	// greet("Nice to meet you!")
 	// greet("How are you?")
@@ -29,13 +30,32 @@ func main() {
 	// go slowGreet("How ... are ... you ...?")
 	// go greet("I hope you're liking the course!")
 
-	//Nothing will be printed because the main function will exit before the goroutines have a chance to run. 
+	//Nothing will be printed because the main function will exit before the goroutines have a chance to run.
 	// To prevent this, we can add a sleep at the end of the main function to give the goroutines time to complete their tasks.
 
 	//Creating a Channel
-	done := make(chan bool)
-		go slowGreet("How ... are ... you ...?", done)
-		<-done
-	}
-	
 
+	// dones := make([]chan bool, 4)
+	done := make(chan bool)
+	// dones[0] = make(chan bool)
+	go greet("Nice to meet you!", done)
+	// dones[1] = make(chan bool)
+	go greet("How are you?", done)
+	// dones[2] = make(chan bool)
+	go slowGreet("How ... are ... you ...?", done)
+	// dones[3] = make(chan bool)
+	go greet("I hope you're liking the course!", done)
+	// 	<-done
+	// 	<-done
+	// 	<-done
+	// 	<-done
+	//
+
+	for range done{
+// for doneChan := range done {
+// 	fmt.Println(doneChan)
+	// for _, done := range dones {
+	// 	<-done
+	// }
+}
+}
